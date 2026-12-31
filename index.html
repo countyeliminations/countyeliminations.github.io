@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last County in America</title>
+<meta name="description" content="Is your county still alive? The live map for The Last County in America, a daily TikTok series.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a loud, friendly countdown people check every day
+   IDEA an interstate road atlas: green highway-sign header, atlas-tinted counties
+   PICTURE the full US county map, eliminated counties greyed out, today's in red
+   COLOUR sign green #0b6b3a, white, atlas tints, elimination red #d7263d, marker yellow #ffcc00
+   TYPE Overpass (Highway Gothic lettering) for everything
+   LAYOUT sign band with counters, then map full width; phone stacks sign, search, map */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1512);--ink:light-dark(#111614,#eef3ef);--mute:light-dark(#55605a,#9fb0a6);--sign:#0b6b3a;--sign2:light-dark(#e6f2ea,#13241b);--line:light-dark(#d9e2dc,#26362d);--red:#d7263d;--yel:#ffcc00;--blue:#1f78e0;--dead:light-dark(#b9bdba,#3a3f3c);--t0:light-dark(#cfe7d4,#1f4a33);--t1:light-dark(#e4efc4,#3b4a22);--t2:light-dark(#f6e3b3,#4d4122);--t3:light-dark(#d6e4f2,#22384d);--t4:light-dark(#efd6dc,#4a2a31);--card:light-dark(#f5f8f6,#152019)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,38px);font-weight:900}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+a{color:inherit}
+button,input{font:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid currentColor;background:transparent;color:inherit;font-weight:800;cursor:pointer;text-decoration:none}
+.btn:focus-visible,input:focus-visible,.chip:focus-visible,.res button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.sign{background:var(--sign);color:#fff;border-bottom:6px solid #fff;box-shadow:0 6px 0 var(--sign)}
+.sign .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:end}
+.shield{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:15px;margin-bottom:12px}
+.shield svg{flex:none}
+.sign h1{font-size:clamp(36px,5.6vw,64px);font-weight:900;border:3px solid #fff;border-radius:14px;padding:14px 20px 10px;display:inline-block}
+.sign p{margin:14px 0 0;font-size:17px;max-width:46ch;color:#e5f3ea}
+.counters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ctr{border:2px solid rgba(255,255,255,.55);border-radius:12px;padding:12px 14px 10px}
+.ctr b{display:block;font-size:clamp(24px,2.7vw,36px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctr span{font-size:14px;color:#d4ecdc}
+footer{padding:22px max(5vw,16px);font-size:14px;color:var(--mute)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+@media(max-width:820px){.sign .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="sign band">
+ <div class="wrap">
+  <div>
+   <div class="shield"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><defs><clipPath id="shc"><path d="M22 3c5 3.500 11 4 16 1.500C44 16 42 33 22 41 2 33 0 16 6 4.500 11 7 17 6.500 22 3z"/></clipPath></defs><g clip-path="url(#shc)"><rect width="44" height="44" fill="#1d4fa8"/><rect width="44" height="13" fill="#c8102e"/><rect y="13" width="44" height="2" fill="#fff"/></g><path d="M22 3c5 3.500 11 4 16 1.500C44 16 42 33 22 41 2 33 0 16 6 4.500 11 7 17 6.500 22 3z" fill="none" stroke="#fff" stroke-width="2.500" stroke-linejoin="round"/><text x="22" y="28.500" text-anchor="middle" font-size="12" font-weight="900" fill="#fff" font-family="Overpass,sans-serif" textLength="27" lengthAdjust="spacingAndGlyphs">3144</text></svg>A daily TikTok series</div>
+   <h1>The Last County in America</h1>
+   <p>Every county in the United States is in. Every day, more get knocked out. When one is left, I go there in real life.</p>
+  </div>
+  <div class="counters" aria-live="polite">
+   <div class="ctr"><b id="cDay">Day 1</b><span>latest video</span></div>
+   <div class="ctr"><b id="cAlive">3,144</b><span>counties alive</span></div>
+   <div class="ctr"><b id="cOut">0</b><span>eliminated</span></div>
+  </div>
+ </div>
+</header>
+
+<style>
+.tabs{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:2px solid var(--line);padding:0 max(5vw,16px)}
+.tabs .wrap{display:flex;gap:6px;flex-wrap:wrap;padding:8px 0}
+.tabs a{flex:1 1 0;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 12px;border-radius:10px;font-weight:800;font-size:17px;text-decoration:none;color:var(--ink);border:2px solid transparent}
+.tabs a:hover{background:var(--sign2)}
+.tabs a[aria-current=page]{background:var(--sign);color:#fff}
+.tabs a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.tabs svg{flex:none}
+@media(max-width:420px){.tabs a{font-size:15px;padding:0 6px;gap:5px}.tabs svg{display:none}}
+.tab[hidden]{display:none}
+</style>
+<nav class="tabs" aria-label="Sections"><div class="wrap">
+ <a href="#map" data-t="map"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Map</a>
+ <a href="#shields" data-t="shields"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.500 7.500-8 9-4.500-1.500-8-4-8-9V6z M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>Shields</a>
+ <a href="#new" data-t="new"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l7 4V6l-7 4z M18 9c1.500 2 1.500 4 0 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>What's new</a>
+ <a href="#from-me" data-t="from-me"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>From me</a>
+</div></nav>
+
+<main>
+<div class="tab" id="tab-map">
+
+<style>
+.mapband{padding-top:clamp(20px,3vw,36px)}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;margin-bottom:14px}
+.search{position:relative;flex:1 1 320px;max-width:520px}
+.search label{display:block;font-weight:800;font-size:17px;margin-bottom:6px}
+.search input{width:100%;height:50px;border:2px solid var(--ink);border-radius:12px;padding:0 14px;font-size:17px;background:var(--bg);color:var(--ink)}
+.res{position:absolute;z-index:5;left:0;right:0;top:100%;margin:6px 0 0;padding:6px;list-style:none;background:var(--bg);border:2px solid var(--ink);border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.res[hidden]{display:none}
+.res button{width:100%;min-height:44px;text-align:left;border:0;background:transparent;color:var(--ink);padding:8px 10px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.res button:hover,.res button[aria-selected=true]{background:var(--sign2)}
+.res small{color:var(--mute);white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--mute);align-self:flex-end;padding-bottom:12px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px;border:1px solid var(--line)}
+.mapbox{position:relative;border:2px solid var(--line);border-radius:16px;overflow:hidden;background:light-dark(#f2f7fb,#0b1219);aspect-ratio:975/610;min-height:260px}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.mapbox .cty{stroke:light-dark(#ffffff,#0e1512);stroke-width:.25;vector-effect:non-scaling-stroke}
+.mapbox .cty:hover{stroke:var(--ink);stroke-width:1.2}
+.mapbox .st{fill:none;stroke:light-dark(#6c7a72,#8aa094);stroke-width:.8;vector-effect:non-scaling-stroke;pointer-events:none}
+.mapbox .sel{fill:none;stroke:var(--yel);stroke-width:3.5;vector-effect:non-scaling-stroke;pointer-events:none}
+.zoom{position:absolute;right:10px;top:10px;display:grid;gap:6px;z-index:3}
+.zoom button{width:44px;height:44px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font-weight:900;font-size:20px;cursor:pointer}
+.load{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;color:var(--mute);text-align:center;padding:16px}
+.tip{position:absolute;z-index:4;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;padding:6px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-130%)}
+.tip[hidden]{display:none}
+@media(max-width:600px){.mapbox{aspect-ratio:auto;height:280px;min-height:0}}
+</style>
+<section class="band mapband">
+ <div class="wrap">
+  <div class="tools">
+   <div class="search">
+    <label for="q">Is your county still alive?</label>
+    <input id="q" type="search" autocomplete="off" placeholder="Type a county, like Cook or Harris, TX" aria-controls="res" aria-autocomplete="list">
+    <ul class="res" id="res" role="listbox" hidden></ul>
+   </div>
+   <div class="legend"><span><i style="background:var(--t0)"></i>Still alive</span><span><i style="background:var(--blue)"></i>Shielded</span><span><i style="background:var(--red)"></i>Out in the latest round</span><span><i style="background:var(--dead)"></i>Eliminated</span><span><i style="background:transparent;border:3px solid var(--yel)"></i>Your pick</span></div>
+  </div>
+  <div class="mapbox" id="mapbox">
+   <div class="load" id="load">Loading the map of all 3,144 counties…</div>
+   <svg id="svg" viewBox="0 0 975 610" role="img" aria-label="Map of every US county. Eliminated counties are grey."></svg>
+   <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zreset" aria-label="Show the whole country" style="font-size:14px">US</button></div>
+   <div class="tip" id="tip" hidden></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.panel h3{font-size:22px;font-weight:900;margin-bottom:10px}
+.status{font-size:clamp(28px,4vw,40px);font-weight:900;line-height:1.05;margin:6px 0 8px}
+.alive{color:var(--sign)}
+:root[data-theme=dark] .alive{color:#5fd68f}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .alive{color:#5fd68f}}
+.dead{color:var(--red)}
+.muted{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{min-height:40px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:600;font-size:15px}
+.chip:hover{border-color:var(--red)}
+@media(max-width:720px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="padding-top:0">
+ <div class="wrap two">
+  <div class="panel" id="card">
+   <h3>Check a county</h3>
+   <p class="muted" id="cardEmpty">Search above or tap any county on the map to see if it has survived.</p>
+   <div id="cardBody" hidden>
+    <div id="cardName" style="font-weight:800;font-size:20px"></div>
+    <div class="status" id="cardStatus"></div>
+    <div class="muted" id="cardNote"></div>
+   </div>
+  </div>
+  <div class="panel">
+   <h3 id="latestH">Latest eliminations</h3>
+   <p class="muted" id="latestNote"></p>
+   <div class="chips" id="latest"></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.states{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 28px;margin-top:18px}
+.srow{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px;padding:5px 0;border-bottom:1px solid var(--line)}
+.srow .bar{height:10px;border-radius:5px;background:var(--dead);overflow:hidden}
+.srow .bar i{display:block;height:100%;background:var(--sign)}
+.srow span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute);font-size:14px}
+@media(max-width:900px){.states{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.states{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>State standings</h2>
+  <p class="muted" style="margin:8px 0 0">Counties still alive in each state, weakest first.</p>
+  <div class="states" id="stList"></div>
+ </div>
+</section>
+</div>
+
+<div class="tab" id="tab-shields" hidden>
+<style>
+.shband{background:var(--blue);color:#fff}
+.shband p{margin:10px 0 0;font-size:18px;max-width:56ch}
+.shlist{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:22px}
+.shlist button,.shlist div{min-height:120px;border:3px solid #fff;border-radius:14px;padding:14px;background:transparent;color:#fff;text-align:left;font-weight:800;font-size:18px;line-height:1.2;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.shlist button{cursor:pointer}.shlist button:hover{background:rgba(255,255,255,.15)}.shlist button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.shlist div{border-style:dashed}
+.how{margin:18px 0 0;padding:0;list-style:none;max-width:60ch;font-size:18px}
+.how li{padding:12px 0;border-bottom:1px solid var(--line)}
+@media(max-width:820px){.shlist{grid-template-columns:minmax(0,1fr)}.shlist button,.shlist div{min-height:60px;flex-direction:row;justify-content:flex-start;align-items:center}}
+</style>
+<section class="band shband"><div class="wrap">
+ <h2 id="shH">Shields</h2><p id="shP"></p><div class="shlist" id="shList"></div>
+</div></section>
+<section class="band"><div class="wrap">
+ <h2>How to get one</h2>
+ <ul class="how">
+  <li>Comment your county and state on the newest Day video on TikTok.</li>
+  <li>5 counties from the comments get a shield.</li>
+  <li>A shield keeps a county safe for one day. After that, it's back in danger.</li>
+ </ul>
+</div></section>
+</div>
+
+<div class="tab" id="tab-new" hidden>
+<style>
+.posts{margin-top:18px;max-width:760px}
+.post{padding:18px 0;border-bottom:2px solid var(--line)}
+.post b{display:block;font-size:22px;font-weight:900;line-height:1.15;margin:2px 0 6px}
+.post p{margin:0;font-size:18px;white-space:pre-line;overflow-wrap:anywhere}
+.post span{color:var(--mute);font-size:15px;font-weight:700}
+</style>
+<section class="band"><div class="wrap"><h2>What's new</h2><div class="posts" id="newsList"></div></div></section>
+</div>
+
+<div class="tab" id="tab-from-me" hidden>
+<section class="band"><div class="wrap"><h2>From me</h2><div class="posts" id="noteList"></div></div></section>
+</div>
+</main>
+<footer><div class="wrap"><span>The Last County in America, a daily TikTok series</span><span>County boundaries: U.S. Census Bureau cartographic boundary files, 2023 edition</span></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>
+{
+/* ===== DAILY UPDATE ===== */
+/* counties that are out: {f:"FIPS code", d:day number} */
+const OUT = [
+  /* Day 1: Story IA, Caroline MD, Burke GA, Lafayette MO */
+  {f:"19169",d:1},{f:"24011",d:1},{f:"13033",d:1},{f:"29107",d:1}
+];
+/* counties with a shield: {f:"FIPS code", d:the day they are safe on} */
+const SHIELDS = [
+];
+/* newest first */
+const NEWS = [
+  {w:"Day 1", t:"New rule: shields", p:"Comment your county and state on the newest Day video. 5 counties will be safe from the next day's eliminations."},
+  {w:"The basics", t:"Random until the last 20", p:"After Day 1, 15 counties go out every day, picked at random. When 20 are left, you vote. The last county standing is where I go."}
+];
+/* comments from me, newest first */
+const NOTES = [
+  {w:"Day 1", p:"the methods of transportation have to be realistic, not scootering to a county"},
+  {w:"Day 1", p:"the reason its gonna be a long series is that ive planned the final county to be revealed in the summer, so i can travel in the summer too"}
+];
+/* ======================== */
+
+const ALL = 3144;
+const nf = n => n.toLocaleString("en-US");
+
+const ST = {"01":"AL","02":"AK","04":"AZ","05":"AR","06":"CA","08":"CO","09":"CT","10":"DE","11":"DC","12":"FL","13":"GA","15":"HI","16":"ID","17":"IL","18":"IN","19":"IA","20":"KS","21":"KY","22":"LA","23":"ME","24":"MD","25":"MA","26":"MI","27":"MN","28":"MS","29":"MO","30":"MT","31":"NE","32":"NV","33":"NH","34":"NJ","35":"NM","36":"NY","37":"NC","38":"ND","39":"OH","40":"OK","41":"OR","42":"PA","44":"RI","45":"SC","46":"SD","47":"TN","48":"TX","49":"UT","50":"VT","51":"VA","53":"WA","54":"WV","55":"WI","56":"WY"};
+const AK = {"Aleutians East":"Borough","Bristol Bay":"Borough","Denali":"Borough","Fairbanks North Star":"Borough","Haines":"Borough","Kenai Peninsula":"Borough","Ketchikan Gateway":"Borough","Kodiak Island":"Borough","Lake and Peninsula":"Borough","Matanuska-Susitna":"Borough","North Slope":"Borough","Northwest Arctic":"Borough","Petersburg":"Borough","Juneau":"City and Borough","Sitka":"City and Borough","Wrangell":"City and Borough","Yakutat":"City and Borough","Anchorage":"Municipality","Skagway":"Municipality"};
+/* Connecticut: since 2022 the Census uses 9 planning regions instead of the 8 old counties. Hints help people find theirs. */
+const CT = {"09110":["Hartford area","Hartford, Tolland"],"09120":["Bridgeport, Fairfield, Stratford","Fairfield"],"09130":["Middletown, Old Saybrook","Middlesex"],"09140":["Waterbury, Bristol, Shelton","New Haven, Litchfield"],"09150":["Killingly, Putnam","Windham"],"09160":["Torrington, Winsted","Litchfield"],"09170":["New Haven, Meriden, Milford","New Haven"],"09180":["Norwich, New London, Groton","New London"],"09190":["Stamford, Norwalk, Danbury, Greenwich","Fairfield, Litchfield"]};
+function fullName(f, n) {
+  const s = f.slice(0, 2), c = +f.slice(2);
+  if (s === "11") return "District of Columbia";
+  if (s === "22") return n + " Parish";
+  if (s === "09") return n + " Planning Region";
+  if ((s === "51" && c >= 500) || f === "24510" || f === "29510") return n + " city";
+  if (f === "32510") return n;
+  if (s === "02") return n + " " + (AK[n] || "Census Area");
+  return n + " County";
+}
+
+const outBy = new Map(OUT.map(o => [String(o.f).padStart(5, "0"), +o.d]));
+const lastDay = OUT.reduce((m, o) => Math.max(m, +o.d), 0);
+const alive = ALL - outBy.size;
+const shDay = SHIELDS.reduce((m, o) => Math.max(m, +o.d), 0);
+const safe = new Set(shDay && shDay >= lastDay ? SHIELDS.filter(o => +o.d === shDay).map(o => String(o.f).padStart(5, "0")).filter(f => !outBy.has(f)) : []);
+
+/* counters */
+const $ = id => document.getElementById(id);
+$("cDay").textContent = "Day " + Math.max(1, lastDay);
+$("cAlive").textContent = nf(alive);
+$("cOut").textContent = nf(outBy.size);
+
+/* map + data */
+let counties = [], byId = new Map(), names = [];
+const svg = d3.select("#svg"), g = svg.append("g");
+const path = d3.geoPath();
+const toneOf = f => "var(--t" + (+f.slice(0, 2) * 7 % 5) + ")";
+const fillOf = f => { const d = outBy.get(f); return d ? (d === lastDay ? "var(--red)" : "var(--dead)") : safe.has(f) ? "var(--blue)" : toneOf(f); };
+
+async function loadMap() {
+  const res = await fetch("counties.json");
+  if (!res.ok) throw new Error("map " + res.status);
+  const reader = res.body && res.body.getReader ? res.body.getReader() : null;
+  let text;
+  if (reader) {
+    const parts = []; let got = 0;
+    for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; $("load").textContent = `Loading the map… ${Math.round(got / 1024)} KB`; }
+    const all = new Uint8Array(got); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
+    text = new TextDecoder().decode(all);
+  } else text = await res.text();
+  return JSON.parse(text);
+}
+
+function build(us) {
+  counties = topojson.feature(us, us.objects.counties).features;
+  const SN = new Map(us.objects.states.geometries.map(s => [String(s.id).padStart(2, "0"), s.properties.name]));
+  for (const c of counties) {
+    const f = String(c.id).padStart(5, "0"), st = ST[f.slice(0, 2)] || "";
+    c.f = f; c.label = fullName(f, c.properties.name); c.st = st; c.sn = SN.get(f.slice(0, 2)) || st;
+    c.hint = CT[f] ? `Includes ${CT[f][0]}, mostly from the old ${CT[f][1].replace(", ", " and ")} ${CT[f][1].includes(",") ? "counties" : "County"}` : "";
+    c.key = (c.label + " " + st + (CT[f] ? " " + CT[f][0] + " " + CT[f][1] + " county" : "")).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    byId.set(f, c);
+  }
+  g.selectAll("path.cty").data(counties).join("path").attr("class", "cty").attr("d", path).attr("fill", d => fillOf(d.f))
+    .on("click", (e, d) => select(d.f, false))
+    .on("pointermove", (e, d) => showTip(e, d)).on("pointerleave", () => { $("tip").hidden = true; });
+  g.append("path").attr("class", "st").attr("d", path(topojson.mesh(us, us.objects.states, (a, b) => a !== b)));
+  g.append("path").attr("class", "st").attr("d", path(topojson.mesh(us, us.objects.nation)));
+  g.append("path").attr("class", "sel").attr("id", "selp");
+  $("load").remove();
+  renderLatest(); renderStates(); renderShields();
+}
+
+function statusText(f) {
+  const d = outBy.get(f);
+  return d ? `Eliminated on Day ${d}` : "Still alive";
+}
+function showTip(e, d) {
+  if (e.pointerType === "touch") return;
+  const box = $("mapbox").getBoundingClientRect(), t = $("tip");
+  t.textContent = `${d.label}, ${d.st}${d.hint ? " (" + CT[d.f][0] + ")" : ""} · ${outBy.has(d.f) ? "out" : safe.has(d.f) ? "shielded" : "alive"}`;
+  t.style.left = (e.clientX - box.left) + "px"; t.style.top = (e.clientY - box.top) + "px"; t.hidden = false;
+}
+
+/* zoom */
+const zoom = d3.zoom().scaleExtent([1, 14]).translateExtent([[-60, 0], [1000, 620]]).on("zoom", e => g.attr("transform", e.transform));
+svg.call(zoom);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const go = t => (reduce ? svg : svg.transition().duration(650)).call(zoom.transform, t);
+$("zin").onclick = () => svg.transition().duration(reduce ? 0 : 250).call(zoom.scaleBy, 1.8);
+$("zout").onclick = () => svg.transition().duration(reduce ? 0 : 250).call(zoom.scaleBy, 1 / 1.8);
+$("zreset").onclick = () => go(d3.zoomIdentity);
+
+function select(f, fly) {
+  const c = byId.get(f); if (!c) return;
+  d3.select("#selp").attr("d", path(c));
+  $("cardEmpty").hidden = true; $("cardBody").hidden = false;
+  $("cardName").textContent = `${c.label}, ${c.st}`;
+  const out = outBy.has(f), s = $("cardStatus");
+  s.textContent = out ? "Eliminated 💀" : safe.has(f) ? "Shielded 🛡️" : "Still alive ✅"; s.className = "status " + (out ? "dead" : "alive");
+  const sameState = counties.filter(k => k.st === c.st), left = sameState.filter(k => !outBy.has(k.f)).length;
+  $("cardNote").textContent = (c.hint ? c.hint + ". " : "") + (out ? statusText(f) + ". " : safe.has(f) ? `Safe on Day ${shDay}. ` : "") + `${left} of ${sameState.length} counties in ${c.sn} are still alive.`;
+  if (fly) {
+    const [[x0, y0], [x1, y1]] = path.bounds(c), w = x1 - x0, h = y1 - y0;
+    const k = Math.min(10, 0.35 / Math.max(w / 975, h / 610));
+    go(d3.zoomIdentity.translate(975 / 2, 610 / 2).scale(Math.max(1.5, k)).translate(-(x0 + w / 2), -(y0 + h / 2)));
+  }
+  if (window.innerWidth < 720 && fly) $("card").scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+}
+
+/* search */
+const q = $("q"), list = $("res"); let hits = [], act = -1;
+function renderHits() {
+  if (!hits.length) { list.hidden = true; return; }
+  list.innerHTML = "";
+  hits.forEach((c, i) => {
+    const li = document.createElement("li"), b = document.createElement("button"), sm = document.createElement("small");
+    b.type = "button"; b.setAttribute("role", "option"); b.setAttribute("aria-selected", i === act ? "true" : "false");
+    b.append(document.createTextNode(`${c.label}, ${c.st}` + (c.hint ? ` (${CT[c.f][0]})` : ""))); sm.textContent = outBy.has(c.f) ? "out" : safe.has(c.f) ? "shielded" : "alive"; b.append(sm);
+    b.onclick = () => pick(c); li.append(b); list.append(li);
+  });
+  list.hidden = false;
+}
+function pick(c) { q.value = `${c.label}, ${c.st}`; list.hidden = true; select(c.f, true); }
+q.addEventListener("input", () => {
+  const v = q.value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/,/g, " ").replace(/\s+/g, " ").trim();
+  act = -1;
+  if (v.length < 2 || !counties.length) { hits = []; renderHits(); return; }
+  const words = v.split(" ");
+  hits = counties.filter(c => words.every(w => c.key.includes(w)))
+    .sort((a, b) => (b.key.startsWith(words[0]) - a.key.startsWith(words[0])) || a.label.localeCompare(b.label)).slice(0, 8);
+  renderHits();
+});
+q.addEventListener("keydown", e => {
+  if (e.key === "ArrowDown" && hits.length) { act = (act + 1) % hits.length; renderHits(); e.preventDefault(); }
+  else if (e.key === "ArrowUp" && hits.length) { act = (act - 1 + hits.length) % hits.length; renderHits(); e.preventDefault(); }
+  else if (e.key === "Enter" && hits.length) { pick(hits[Math.max(0, act)]); e.preventDefault(); }
+  else if (e.key === "Escape") list.hidden = true;
+});
+document.addEventListener("click", e => { if (!e.target.closest(".search")) list.hidden = true; });
+
+/* latest + states */
+function renderLatest() {
+  const box = $("latest"); box.innerHTML = "";
+  if (!lastDay) {
+    $("latestH").textContent = "Latest eliminations";
+    $("latestNote").textContent = "Nobody's out yet. Day 1's four counties are announced in the first video, and they'll show up here and turn red on the map.";
+    return;
+  }
+  $("latestH").textContent = `Out on Day ${lastDay}`;
+  const these = counties.filter(c => outBy.get(c.f) === lastDay).sort((a, b) => a.label.localeCompare(b.label));
+  $("latestNote").textContent = `${these.length} ${these.length === 1 ? "county" : "counties"} gone. Tap one to find it.`;
+  for (const c of these) { const b = document.createElement("button"); b.className = "chip"; b.textContent = `${c.label}, ${c.st}`; b.onclick = () => select(c.f, true); box.append(b); }
+}
+function renderStates() {
+  const m = new Map();
+  for (const c of counties) { const r = m.get(c.st) || { st: c.sn, n: 0, a: 0 }; r.n++; if (!outBy.has(c.f)) r.a++; m.set(c.st, r); }
+  const rows = [...m.values()].sort((x, y) => (x.a / x.n - y.a / y.n) || x.st.localeCompare(y.st));
+  const box = $("stList"); box.innerHTML = "";
+  for (const r of rows) {
+    const row = document.createElement("div"); row.className = "srow";
+    const nm = document.createElement("span"); nm.textContent = r.st; nm.style.fontWeight = "700";
+    const bar = document.createElement("div"); bar.className = "bar"; const i = document.createElement("i"); i.style.width = (r.a / r.n * 100).toFixed(1) + "%"; bar.append(i);
+    const v = document.createElement("span"); v.textContent = `${r.a} / ${r.n}`;
+    row.append(nm, bar, v); box.append(row);
+  }
+}
+
+/* shields, news, comments from me */
+const shieldIcon = '<svg width="28" height="32" viewBox="0 0 28 32" aria-hidden="true"><path d="M14 2l11 4v9c0 8-5 12-11 15C8 27 3 23 3 15V6z" fill="#fff"/><path d="M9 15l4 4 7-8" fill="none" stroke="#1f78e0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function renderShields() {
+  const box = $("shList"); box.innerHTML = "";
+  const these = counties.filter(c => safe.has(c.f)).sort((a, b) => a.label.localeCompare(b.label));
+  if (these.length) { $("shH").textContent = `Safe on Day ${shDay}`; $("shP").textContent = "These counties can't be eliminated that day. Tap one to find it on the map."; }
+  else { $("shH").textContent = "5 shields are up for grabs"; $("shP").textContent = `The next ones get picked for Day ${lastDay + 1}.`; }
+  for (const c of these) { const b = document.createElement("button"); b.innerHTML = shieldIcon; b.append(document.createTextNode(`${c.label}, ${c.st}`)); b.onclick = () => { location.hash = "map"; setTimeout(() => select(c.f, true), 60); }; box.append(b); }
+  if (!these.length) for (let i = 0; i < 5; i++) { const d = document.createElement("div"); d.innerHTML = shieldIcon; d.append(document.createTextNode("Could be yours")); box.append(d); }
+}
+function posts(id, arr) {
+  const box = $(id);
+  for (const o of arr) {
+    const a = document.createElement("article"); a.className = "post";
+    const w = document.createElement("span"); w.textContent = o.w; a.append(w);
+    if (o.t) { const b = document.createElement("b"); b.textContent = o.t; a.append(b); }
+    const p = document.createElement("p"); p.textContent = o.p; a.append(p); box.append(a);
+  }
+}
+posts("newsList", NEWS); posts("noteList", NOTES);
+
+/* tabs */
+const TABS = ["map", "shields", "new", "from-me"];
+function route() {
+  const t = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "map";
+  for (const n of TABS) { $("tab-" + n).hidden = n !== t; }
+  document.querySelectorAll(".tabs a").forEach(a => { if (a.dataset.t === t) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  $("tip").hidden = true;
+}
+addEventListener("hashchange", () => { route(); const n = document.querySelector(".tabs"); if (n.getBoundingClientRect().top < 0 || scrollY > n.offsetTop) scrollTo({ top: n.offsetTop, behavior: "auto" }); });
+route();
+
+loadMap().then(build).catch(err => { const l = $("load"); if (l) l.textContent = "The map couldn't load. Refresh the page to try again."; console.error(err); });
+}
+</script>
+</body>
+</html>
