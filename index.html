@@ -200,7 +200,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
  <ul class="how">
   <li>Comment your county and state on the newest Day video on TikTok.</li>
   <li>15 counties from the comments get a shield.</li>
-  <li>A shield keeps a county safe for one day. After that, it's back in danger.</li>
+  <li>A shield keeps a county safe for the whole round.</li>
+  <li>When every county is either shielded or out, the round ends. All the shields drop and a new round starts with the counties that are left.</li>
  </ul>
 </div></section>
 </div>
@@ -232,19 +233,26 @@ const OUT = [
   /* Day 1: Story IA, Caroline MD, Burke GA, Lafayette MO */
   {f:"19169",d:1},{f:"24011",d:1},{f:"13033",d:1},{f:"29107",d:1},
   /* Day 2: Payne County Oklahoma, Preble County Ohio, Perry County Indiana, Merced County California, Latimer County Oklahoma, Wise County Texas, Shawnee County Kansas, Young County Texas, Delta County Texas, Evangeline Parish Louisiana, Starke County Indiana, Niagara County New York, Caroline County Virginia, Williamsburg County South Carolina, Anderson County Kansas */
-  {f:"40119",d:2},{f:"39135",d:2},{f:"18123",d:2},{f:"06047",d:2},{f:"40077",d:2},{f:"48497",d:2},{f:"20177",d:2},{f:"48503",d:2},{f:"48119",d:2},{f:"22039",d:2},{f:"18149",d:2},{f:"36063",d:2},{f:"51033",d:2},{f:"45089",d:2},{f:"20003",d:2}
+  {f:"40119",d:2},{f:"39135",d:2},{f:"18123",d:2},{f:"06047",d:2},{f:"40077",d:2},{f:"48497",d:2},{f:"20177",d:2},{f:"48503",d:2},{f:"48119",d:2},{f:"22039",d:2},{f:"18149",d:2},{f:"36063",d:2},{f:"51033",d:2},{f:"45089",d:2},{f:"20003",d:2},
+  /* Day 3: Logan County Ohio, Richardson County Nebraska, Skagway Municipality Alaska, Finney County Kansas, Essex County New Jersey, Real County Texas, Harford County Maryland, Brown County Illinois, Iron County Wisconsin, Fayette County West Virginia, Benewah County Idaho, Lee County North Carolina, Columbia County Florida, Charlottesville City Virginia, Alleghany County Virginia */
+  {f:"39091",d:3},{f:"31147",d:3},{f:"02230",d:3},{f:"20055",d:3},{f:"34013",d:3},{f:"48385",d:3},{f:"24025",d:3},{f:"17009",d:3},{f:"55051",d:3},{f:"54019",d:3},{f:"16009",d:3},{f:"37105",d:3},{f:"12023",d:3},{f:"51540",d:3},{f:"51005",d:3}
 ];
-/* counties with a shield: {f:"FIPS code", d:the day they are safe on} */
+/* counties with a shield: {f:"FIPS code", d:the day they got it}. Shields last the whole round: when a new round starts, raise ROUND and ROUND_START. */
+const ROUND = 1, ROUND_START = 1;
 const SHIELDS = [
   /* Day 2: Harris County Texas, Highlands County Florida, Lincoln County New Mexico, Caldwell County North Carolina, Jefferson County Arkansas, Livingston County Illinois, Utah County Utah, Putnam County Indiana, Denton County Texas, San Juan County New Mexico, Worcester County Massachusetts, Brown County Wisconsin, Porter County Indiana, Barnes County North Dakota, Monterey County California */
-  {f:"48201",d:2},{f:"12055",d:2},{f:"35027",d:2},{f:"37027",d:2},{f:"05069",d:2},{f:"17105",d:2},{f:"49049",d:2},{f:"18133",d:2},{f:"48121",d:2},{f:"35045",d:2},{f:"25027",d:2},{f:"55009",d:2},{f:"18127",d:2},{f:"38003",d:2},{f:"06053",d:2}
+  {f:"48201",d:2},{f:"12055",d:2},{f:"35027",d:2},{f:"37027",d:2},{f:"05069",d:2},{f:"17105",d:2},{f:"49049",d:2},{f:"18133",d:2},{f:"48121",d:2},{f:"35045",d:2},{f:"25027",d:2},{f:"55009",d:2},{f:"18127",d:2},{f:"38003",d:2},{f:"06053",d:2},
+  /* Day 3: Nassau County New York, Okanogan County Washington, Nobles County Minnesota, Multnomah County Oregon, Perry County Tennessee, Forsyth County Georgia, Cherokee County South Carolina, Saline County Arkansas, Lea County New Mexico, Alameda County California, Jefferson County Kentucky, Seminole County Florida, Amador County California, Warren County Tennessee, Platte County Nebraska */
+  {f:"36059",d:3},{f:"53047",d:3},{f:"27105",d:3},{f:"41051",d:3},{f:"47135",d:3},{f:"13117",d:3},{f:"45021",d:3},{f:"05125",d:3},{f:"35025",d:3},{f:"06001",d:3},{f:"21111",d:3},{f:"12117",d:3},{f:"06005",d:3},{f:"47177",d:3},{f:"31141",d:3}
 ];
 /* newest first */
 const NEWS = [
+  {w:"Day 3", t:"Shields last the whole round", p:"Every shield now lasts until the round ends, including the ones from Day 2. A round ends when every county is either shielded or out. Then all the shields drop and we go again."},
+  {w:"Day 3", t:"The face-off", p:"Two counties go head to head at the end of each video. Comment who dies. The loser is the first one out the next day, and the other 14 are random.\nFirst one: Menard County, Illinois vs Menard County, Texas."},
   {w:"Day 2", t:"15 shields instead of 5", p:"The shields went from 5 to 15. They get picked at random from the comments, one entry per person."},
   {w:"Day 2", t:"The website is live", p:"Check your county on the map any time. Got a suggestion? DM me on TikTok."},
   {w:"Day 1", t:"New rule: shields", p:"Comment your county and state on the newest Day video. 5 counties will be safe from the next day's eliminations."},
-  {w:"The basics", t:"Random until the last 20", p:"After Day 1, 15 counties go out every day, picked at random. When 20 are left, you vote. The last county standing is where I go."}
+  {w:"The basics", t:"Random until the last 20", p:"After Day 1, 15 counties go out every day, picked at random apart from the face-off loser. When 20 are left, you vote. The last county standing is where I go."}
 ];
 /* comments from me, newest first */
 const NOTES = [
@@ -274,8 +282,7 @@ function fullName(f, n) {
 const outBy = new Map(OUT.map(o => [String(o.f).padStart(5, "0"), +o.d]));
 const lastDay = OUT.reduce((m, o) => Math.max(m, +o.d), 0);
 const alive = ALL - outBy.size;
-const shDay = SHIELDS.reduce((m, o) => Math.max(m, +o.d), 0);
-const safe = new Set(shDay && shDay >= lastDay ? SHIELDS.filter(o => +o.d === shDay).map(o => String(o.f).padStart(5, "0")).filter(f => !outBy.has(f)) : []);
+const safe = new Set(SHIELDS.filter(o => +o.d >= ROUND_START).map(o => String(o.f).padStart(5, "0")).filter(f => !outBy.has(f)));
 
 /* counters */
 const $ = id => document.getElementById(id);
@@ -424,7 +431,7 @@ const shieldIcon = '<svg width="28" height="32" viewBox="0 0 28 32" aria-hidden=
 function renderShields() {
   const box = $("shList"); box.innerHTML = "";
   const these = counties.filter(c => safe.has(c.f)).sort((a, b) => a.label.localeCompare(b.label));
-  if (these.length) { $("shH").textContent = `Safe on Day ${shDay}`; $("shP").textContent = "These counties can't be eliminated that day. Tap one to find it on the map."; }
+  if (these.length) { $("shH").textContent = `Round ${ROUND}: ${these.length} counties are safe`; $("shP").textContent = "These can't be eliminated until the round ends. Tap one to find it on the map."; }
   else { $("shH").textContent = "15 shields are up for grabs"; $("shP").textContent = `The next ones get picked for Day ${lastDay + 1}.`; }
   for (const c of these) { const b = document.createElement("button"); b.innerHTML = shieldIcon; b.append(document.createTextNode(`${c.label}, ${c.st}`)); b.onclick = () => { location.hash = "map"; setTimeout(() => select(c.f, true), 60); }; box.append(b); }
   if (!these.length) for (let i = 0; i < 15; i++) { const d = document.createElement("div"); d.innerHTML = shieldIcon; d.append(document.createTextNode("Could be yours")); box.append(d); }
